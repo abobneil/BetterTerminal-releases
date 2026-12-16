@@ -18,11 +18,39 @@ Download `BetterTerminal-<version>-x64-setup.exe` from the
 Windows 10 version 1809 or later, or Windows 11, on x64, and installs Microsoft Edge WebView2 Runtime if it
 is missing. A portable zip is attached to each release as well; it needs WebView2 Runtime already installed.
 
-Installed copies update themselves: use the update button in the title bar, or **Check for updates** in the
+**Upgrading from v1.22.0 or earlier?** The signing key has changed. Your copy will reject the new feed.
+Obtain the installer SHA-256 from your administrator through a trusted channel, compare it with
+`Get-FileHash .\BetterTerminal-<version>-x64-setup.exe`, then run the matching installer once.
+For portable installs, verify and unpack the new zip instead.
+
+After the manual upgrade, use the update button in the title bar or **Check for updates** in the
 command palette (Ctrl+Shift+P). The installer and app are unsigned. `SHA256SUMS.txt` in each release lists
 the SHA-256 of every download.
 
 ## Release notes
+
+### 1.22.2 - 2026-12-16
+
+#### Changed
+
+- If you use v1.22.0 or earlier, verify and install this version manually once. It trusts the new signing keys and can check for future updates automatically.
+- Updated the bundled PowerShell engine and the session helper to 7.6.11.
+
+#### Fixed
+
+- Stopping a command or closing the app after the Windows clock moves backward no longer mistakes older, unrelated processes for child processes.
+- Opening several local tabs at once could leave Windows Update commands unavailable and prevent a tab from opening.
+- Incident recordings now count fast commands on persistent SSH tabs even when the host clock differs from this PC’s clock.
+- A restored network scan card no longer repeats the scan level in its scope.
+- Closing a Windows tab while its readings are still loading no longer leaves a PowerShell session open on that computer.
+- Stop on a persistent SSH tab now stops the rest of the line, even when a command handles Ctrl+C and exits cleanly.
+- In a wide window, the Activity button’s label no longer overlaps the Alerts button.
+- Closing BetterTerminal while running as administrator could, in rare cases, end your Windows session and close other apps.
+- BetterTerminal could occasionally close without warning while checking this PC’s certificates for alerts.
+
+#### Security
+
+- Updated a bundled networking library to fix a published security advisory.
 
 ### 1.22.0 - 2026-11-25
 
