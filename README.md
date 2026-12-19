@@ -29,6 +29,31 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 1.23.0 - 2026-12-19
+
+#### Added
+
+- Use **Clear view (keep history)** in the command palette to hide finished commands. **Show cleared commands** brings them back.
+- Filter a table and copy just the matching rows with their headers, or copy all rows. The full-output button tells you when it ignores the filter.
+- **Stop and hold queue** stops the running command and keeps queued work paused until you resume it.
+
+#### Fixed
+
+- Running several PowerShell commands together keeps their individual views and puts warnings between the results they describe. File listings and volume charts keep their own headings.
+- Pings to different targets no longer share misleading loss statistics. When native output cannot be separated reliably, the card keeps the complete text, including later commands’ output.
+- History uses the original session when it is open. If it has closed, you can check the proposed host, account and folder before running. Inserting a command asks before replacing a draft in the destination tab. Pressing Enter immediately after insertion runs the command you see.
+- Tabs, History and multi-host script results distinguish connections to machines with the same name. Setting up an SSH key keeps the original WinRM tab identifiable.
+- Stopping a recording with an unfinished note lets you save it to that recording, discard it or keep editing. The note cannot carry over to the next recording.
+- Returning to a tab restores the answer field for a waiting question. Dismissing Stop in a runbook returns focus to its manual step so Space works again.
+- History recall and command cards skip commands withheld for privacy. Pasting into a draft keeps console-like text in your script.
+- PowerShell launched with interactive startup options such as `pwsh -NoProfile` opens in a terminal that accepts keystrokes.
+- The prompt explains how to stop with a draft, clear the view and close a tab when you use Ctrl+C, `cls` or `exit`.
+- Table filters match values shared by every row.
+- The script picker explains when no host is selected. New scripts keep the filename shown in the preview when you enter the `.ps1` extension.
+- Pasting a WinRM host with a port offers to move the port into its own field before connecting.
+- Compact transfer summaries count cancelled transfers, and Find keeps the last matching line fully visible in the file viewer.
+- Notifications leave dialog buttons accessible even in small windows. Errors stay visible in the active dialog.
+
 ### 1.22.2 - 2026-12-16
 
 #### Changed
