@@ -29,6 +29,23 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 1.24.0 - 2026-12-20
+
+#### Added
+
+- Pin a result in place, drag its edges to resize it, or move it beside another result. Release one tile or all of them to resume automatic placement.
+- Rewind a tab from **History**, zoom a result, or promote it to the main area. Rewinding keeps live output running.
+- Select commands from **History** and preview, copy or save an HTML, Markdown or text report without recording an incident.
+
+#### Changed
+
+- Dashboard is the default session view. Choose **Settings → Appearance → Session view → Timeline** to keep using a scrolling column of cards.
+- Dark and light themes use coral for selections and held tiles. Failures have a separate colour and status symbol.
+
+#### Fixed
+
+- Report exports now wait for you to finish using Save As, even if you leave the dialog open for more than 30 seconds.
+
 ### 1.23.0 - 2026-12-19
 
 #### Added
