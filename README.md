@@ -29,6 +29,203 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 2.0.0 - 2026-12-26
+
+#### Added
+
+- A left bar with the areas of the app: Sessions, Files, Library, Alerts, Incidents and Network map. Each fills the page, and going back leaves everything where it was. Choosing a host's tab opens its session from any of them.
+- **History** beside the results lists every command with its outcome in a plain sentence, for one tab or for all hosts. Select a command to see its result again, also after a restart. **Ctrl+R** searches it.
+- **Keep** holds up to two results beside a tab while you run other commands. A running one keeps updating, and both are back after a restart.
+- **Checks** (**Alt+C**) lists read-only commands for the kind of host you are on: Windows, Linux, a hypervisor or a network device.
+- A failed command shows what went wrong in one sentence, the full original text, and at most one suggested command, which only fills the prompt.
+- **Alt+Left** and **Alt+Right** (or **Alt+Page Up** and **Alt+Page Down**) step through the results, **Alt+End** returns to the newest, and **Alt+Shift+P** keeps one beside the tab.
+- BetterTerminal keeps the CPU, memory, disk, network, drive space and service readings of your hosts for 7 days on this PC. **Metrics** (**Alt+M**) goes back **24 h** and **7 days**, and shows the time nobody was watching as a gap. The alerts a host last had are there again after a restart. Each account you use on a host has its own.
+- New read-only checks on Windows: failed logons, new administrator logons, sessions left open for a day or longer, and IIS app pools that crash. On Linux, a service that keeps restarting raises one alert.
+- A new local tab opens on a start page: what needs attention on your hosts, sessions left running with their last known problems, your hosts, and first commands. **Resume all** brings the sessions back with one click.
+- **Alerts** is a page with every open host, the most urgent first. A row shows why, since when, and the last two hours, and can start a stopped service at once in that host's tab.
+- When a service can't start because of something else on the host, such as a full drive, the two alerts are linked. The likely cause is named with the log line or event it comes from.
+- An alert opens as a page with its events, log lines and commands in one list, and for a full drive when the space went.
+- **Updates and restarts** installs on several hosts at once, with a preview that changes nothing. Nothing starts ticked on a host with an open incident, and nothing restarts by itself.
+- Plan a restart for a time you choose. You get a warning when it would hit a scheduled job such as a backup. The plan is kept by the host, also when you close BetterTerminal.
+- **Ignored alerts** is a page: change where and how long a rule applies, add a note, and see on which days it hid something.
+- **Alerts** says when each check last ran. A check that needs more rights says **Needs admin** instead of looking fine.
+- A Windows notification for a new critical alert while BetterTerminal isn't in front. Switch it off in **Settings**, under **Metrics**.
+- Compress selected files and folders to zip, tar, tar.gz, gz, tar.bz2 or tar.xz from the Files right-click menu or **Alt+Z**, and extract archives (including 7z and rar) to a new folder (**Alt+X**), here, or into the other pane. Formats a host can't handle are greyed out.
+- The transfer queue names each archive stage (an extract reads, unpacks, then places files, so its bar fills once per step), shows how many links were skipped, and disables Pause with an explanation while a WinRM or SSH host runs its own archive tool.
+- **Connect to a host** (**Ctrl+Shift+T**) is a page of its own. Your recent hosts, tailnet devices and machines from the network map are in one list, and a host you used before opens with **Enter**. You can also paste an `ssh` or `Enter-PSSession` command.
+- A connect shows its five steps as they happen: find it, reach it, check it, sign in, start. When one fails you see which, the original text, and one button that fixes the likely cause, such as the port or way in that does answer.
+- **Keep trying until it answers** connects to a host that is restarting as soon as it is back.
+- When you connect to a host where a session of yours was left running, **Resume it** is chosen; **Start a new one** is beside it.
+- **Sign-in and keys** lists how every host signs in, when it last worked and what needs attention, with the shared credentials, SSH keys and vault on the same page.
+- **Host sign-in** is a page about one host. **Test sign-in** makes exactly one real sign-in and leaves open tabs and saved settings alone. Changes are tested before they are saved.
+- **Incidents** lists every outage you recorded, with how it ended. Search looks at titles, tickets, hosts, commands, output and notes. It also shows hosts with failed commands that no incident holds, and **Make an incident** turns those into one.
+- Each incident has a page of its own: a strip with the commands and the readings of the host, everything that was tried with its result, and the report beside it.
+- Commands you ran before you started recording can be added from history. The report marks them as added, not recorded live.
+- **Continue recording** goes on with an incident you stopped. The time between is a gap in the report.
+- Write how it ended when you stop, add notes afterwards, and correct a note. The first version of a note stays in the record.
+- **Leave out** takes an entry out of the report. The report says how many are left out and when they were recorded.
+- **Compare with a saved hash** shows whether an incident was changed since you saved its report.
+- An incident you no longer need can be deleted. One that is recording can't.
+- **Library** fills the page. The items that fit the host you are on come first, with the reason, such as an open alert. A script that only looks and needs no values runs with one click.
+- A script has a page of its own: its values with suggestions, the hosts to run it on, what each step does and changes, the source, and its past runs. The run bar shows the command as it will run and names the host.
+- Before a script runs, its page says what is in the way: an error in the script, a value that is missing, or a host without administrator rights, with the PowerShell version or module it asks for.
+- **Try with WhatIf** shows on the script's page what would change, before anything does. It says when your values have changed since.
+- A script you start on a host that is busy waits for its turn there. The other hosts start at once, and you can skip or stop each one.
+- A script on several hosts gives one result with a line for each host. **Retry** (**Alt+Shift+T**) runs it again on the hosts that failed and updates their lines. The earlier try can still be read, and an exported report has every host and every try.
+- **Past runs** keeps the values of the last 90 days without passwords. **Use values** fills them in again.
+- A runbook opens as a page with one step open, and says which steps are already done. A step that only reads counts as done when you ran its command on that host in the last 30 minutes: it shows the result and when, and you can run it again. After a change, only a later result counts.
+- Beside the steps you see the services and drives a runbook is about as they are now, its values, and the hosts it runs on. With several hosts, each keeps its own progress.
+- **Run all** runs only what is left. You can have it ask before every change, or pause after every step. A check the author put in always stops it, also in a trial.
+- A runbook step can be marked as needing administrator rights, in the editor or with `admin=true` in the file. It says so before you start, and doesn't run without them.
+- Tag, move, duplicate and rename Library items. Tick several to tag, move or delete them together.
+- **Files** shows the free space of every drive on every open host, under **Places**. Before you copy or move, both panes show how much space would be left.
+- When files don't fit, **Copy** and **Move** are off and Files names a drive with room. **Try to copy anyway** is under **More**.
+- **Pin this folder in Places** keeps a folder in that list.
+- Deleting on a remote host asks once, and can **Keep a copy for 30 days**. The box is ticked, except on a drive that is nearly full, and the reason is next to it.
+- **Backups and versions** (**Alt+V**) is a page with every saved version and deleted file of all your hosts, also of hosts that aren't connected. See what changed since a version, restore it, put a deleted file back, or save a copy. From a folder of a host, **Alt+V** shows what was deleted there.
+- All files that one copy replaced can be restored together.
+- The transfer list is kept after a restart. A transfer that stopped because BetterTerminal closed says what it left behind, and **Clean up and retry** removes that and starts again.
+- The file viewer explains common SQL Server, Windows and Linux errors in one sentence above the original lines, with how often they happened. **F8** goes to the next error.
+- Above a log, a strip shows when it was busy and where the errors are. Click it to go to that time.
+- Earlier logs of the same service, such as `ERRORLOG.1`, are listed beside the one you read, and two of them can be compared.
+- When your account can't open a folder or file, the page names that account.
+- The Library's editor keeps what you haven't saved as a draft on this PC. It is there again after you close the editor or BetterTerminal, or after a crash.
+- The editor shows errors and advice while you write a script, runbook or snippet. A script with an error can be saved, and is listed as one that can't run until it is fixed.
+- Add and change a script's parameters, and the steps of a runbook, in a form or in the text itself.
+- **Compare** shows what your draft changes, line by line, and undoes one change at a time. **Earlier versions** has what a file held before each save or sync.
+- When a file changes on disk while you have a draft of it, you choose which version to keep. The other one can still be brought back.
+- **Library sources** is a page: every folder, share and Git repository with what it holds, when it was last synced, and what is wrong with one that doesn't answer.
+- BetterTerminal looks for new commits in your Git sources every 30 minutes and shows what a sync would change, file by file. No file changes until you choose **Sync**.
+- When a file changed here and in Git, you choose between keeping yours as a copy and using only Git's. Yours stays under **Earlier versions** either way.
+- Add a Git repository by its address. Git asks for a sign-in in its own window, and BetterTerminal never sees the password.
+- **Profiles** is a page: every profile in a row, and for the chosen one its hosts, how each signs in, how much you worked there, and its own settings. Look at another profile without switching to it.
+- Move hosts to another profile, one or several at once. A host takes its own password and key along; one on a shared credential asks in the new profile. **Undo** takes it back.
+- Add a host to a profile without connecting to it.
+- Three settings can differ per profile: how new hosts connect and sign in, whether sessions keep running when BetterTerminal closes, and whether **Ask AI** is allowed.
+- **Tailscale** is a page with every device of the tailnet. You turn on the ones you work on.
+- A host that is on your office network and in your tailnet is one host with two routes. BetterTerminal tries the office network first, and goes through the tailnet when that doesn't answer.
+- **Renew key** renews this PC's Tailscale key while you stay connected. Open tabs, the name and the address stay.
+- Signing out of a tailnet names the hosts you can then no longer reach.
+- A switch shows its CPU, memory and temperature under its tab, read once a minute with read-only commands while the tab is open and idle. The readings stay out of history, and you can turn them off for each device.
+- **Find a machine** in the checks of a switch takes an address, name or MAC address, shows the port it is plugged into, and goes on to the next switch when the port leads there.
+- Port, neighbor, MAC, VLAN, spanning tree, power, log and configuration results of switches start with what they mean: which ports have errors, which one is blocked and why.
+- Configuration mode is marked on the prompt of a switch, with what you changed and whether it is saved.
+- Passwords and keys in a switch configuration are hidden in the result, in copies and in exports until you choose **Show**.
+- The log of a switch can be kept beside the session and follows along.
+- **Network map** draws each switch port with what is plugged into it, the speed of its link, and the alerts of the hosts you have open. It opens on the device nobody knows.
+- **Never scan this device** keeps every scan away from a device, and **Remove from map** takes one off.
+- **Follow path** shows the way between two devices with every port on it.
+- A Linux service that fails or keeps restarting says why, from its own journal, and what it does now. It is also found while Linux lists it as running between two tries.
+- **Follow live** keeps the journal of a Linux service beside the tab while the prompt stays free.
+- Open ports on Linux are split into those others can reach and those only the host itself can. A failed `nc -zv` shows where the connection stops, and an error page from `curl` is named in plain words.
+- PowerShell typed at a Linux prompt is explained, with the Linux command for it where there is one. Nothing is translated or run by itself.
+- On Linux, `apt`, `dnf`, `yum` and `zypper` can ask before they change packages, and you answer inside the result. Before, they ended at their question.
+- The hosts of a Hyper-V or Proxmox cluster show their memory with every machine in it. **If a host fails** works out which machines would start again elsewhere and which have no room, and changes nothing.
+- The facts line of a cluster names the host you reached, and a host that is paused or down.
+- A kept list of virtual machines or hosts reads itself again every 30 seconds.
+- **Pasted output** (**Ctrl+Shift+V**) is a page for what someone copied from a computer you can't reach. It lists the results by computer, with the text each one was read from beside it. Paste more with **Ctrl+V** and what belongs to the same computer joins it. Each profile keeps its own, and it is gone when the app closes.
+- **Copy to send** on a pasted result copies the next command for the person at that computer. Its answer carries the name of the computer, so it lands in the right place when you paste it.
+- Pasted text can be corrected and read again. Without a prompt line you can type the command and name the computer. The page says when a console window cut names off, and copies a command that gives them in full.
+- Pasted results can be added to an incident, kept beside a session and exported, always marked as pasted.
+- **Save the offline reader** saves one HTML file that reads pasted output in any browser, without BetterTerminal and without a network.
+- **Settings** is a page. Find a setting by its name or by what you would call it, see only what you changed, and put one or all of them back.
+- Choose how long command history is kept: 30 days, 90 days, 1 year, or until 50,000 commands as before. A shorter time says how many commands it deletes before it does. Incidents keep theirs.
+- **Delete history** removes every saved command of a profile, after asking.
+- Settings lists what leaves this PC and when, and shows what an assistant would get about your newest result.
+- **About and updates** is a page with the notes of every release, also without a network, and a search through all of them.
+- **Install when I close** installs a downloaded update after you close the window. **Restart to update** first says what goes on and what stops.
+- **Module packs** is a page. A running install can be stopped and leaves the pack as it was, and one that waits can be taken out. It names the commands a pack adds, what it is good for, and what a removal frees.
+- **Nudges and wait game** is a page: read every message, hide single ones, and see when the next one comes or what holds it back.
+- **Keyboard shortcuts** (**F1**) lists every shortcut by task and shows them on a keyboard in your layout. Find one by pressing its keys, copy the list or print it.
+- **Help** has answers inside the app, also without a network. Paste the message you saw to find one. A connect that just failed is at the top with its host filled in.
+- Feedback about the app can be sent from **Help** with images and commands. You see everything that goes along, and names of hosts and accounts are pointed out.
+- **Help** and **About and updates** show the last lines of the app's log and open it.
+
+#### Changed
+
+- BetterTerminal has a new design. Each area is a page of its own, reached from the left bar, and the newest result has the most room. Your hosts, sign-ins, history, Library and network maps stay.
+- Console output pasted into an empty prompt opens **Pasted output** instead of becoming results of the tab in front. **Paste as text** still puts it in the prompt.
+- The Network map is a page with a map, tables of devices, services and connections, and what changed since the scan before. Scanning, exporting and editing moved with it. Existing maps open with their devices, notes and connections.
+- A map of another network can be read but no longer scanned from here.
+- A recording keeps only the hosts you choose. It starts with the tab in front, and you can change the hosts while it runs. Before, it kept the commands of every tab.
+- **Alt+R** asks for a title and the hosts before it records, and for how it ended before it stops. The two forms open over any page.
+- Incident reports hide the passwords they recognize. Switch **Hide passwords** off to write them as they were printed. The incident itself always keeps the output as it was.
+- The incident report starts with how it ended, and puts everything that happened in one table with the output below it.
+- Running a script shows its result in Sessions. Before, the Library stayed in front.
+- Retrying a script adds to its result. Before, each retry made a result of its own. History and incident reports still count every try.
+- The settings of **Run all** are beside the steps. The sheet that opened first is gone. Steps you did, skipped or answered are left out, instead of asking for a step to start at.
+- Changing a value of a runbook opens the steps that used it again.
+- The items of a share or folder that doesn't answer stay in the Library, marked as not reachable. Before, they disappeared.
+- **Sync now** only brings in changes, and never merges, commits or pushes. It works with changed files in the folder too, which used to stop it.
+- **Suggested for this host** is no longer a list of its own in the Library: what fits the host is on top. **4** shows every kind of item.
+- Sessions replaces both the Dashboard and the Timeline. The newest result is open, earlier ones are one line each, and a command that finishes while you look back no longer moves the page.
+- Results for virtual machines, hosts, storage, checkpoints and networks start with what needs attention, on every hypervisor. The full details are behind a line that opens.
+- When a Linux command needs your sudo password, it asks in its own result instead of in a dialog over the page.
+- Disks on Linux are listed fullest first, with memory-only and snap mounts behind one line.
+- Starting a service or a virtual machine, or restarting a service that is down, runs at once from a result. Stopping, restarting something that runs, moving and deleting fill the prompt and wait for Enter.
+- The alerts of a host that stops answering stay in the list with **Not checked since**, instead of looking current.
+- An ignored alert comes back when it gets worse, for example from a warning to critical.
+- The charts open in the right column (**Alt+M**). The host line keeps small ones in view.
+- New colours in both themes, and the Geist typefaces, which come with the app.
+- The clipboard, vault, network map, theme and help buttons moved from the title bar to the left bar and Search.
+- When a host shows a different SSH key, you can trust the new one from Connect or Host sign-in after comparing both fingerprints and ticking that you did. Before, you had to edit `known_hosts` by hand. **Enter** never trusts a key.
+- A host's saved password can be replaced or deleted, and is never shown.
+- Forgetting a host takes its key and sudo rule off the host first. If the host can't be reached, nothing changes, and you can choose to forget it only on this PC.
+- Connecting asks for the account and password only after the host has answered and was checked.
+- A move between hosts or drives deletes the original only after the copy was read back and is the same. A copy that differs is removed and the original stays.
+- Moving within one drive takes effect at once.
+- Restoring a version saves the current file first, and **Undo** puts it back.
+- The file viewer has a list of open files, headings, problems and bookmarks on the left. Bookmarks stay after a restart.
+- **Compress** can save the archive in the folder of the other pane.
+- Files opens with both panes where you left them, for each profile. When a host is lost its last list stays, marked with the time it was read.
+- An update no longer opens a dialog over your work. After it is installed, **About and updates** opens once and names the sessions that wait on their hosts.
+- Module packs don't update by themselves. BetterTerminal looks once a day and says when one is ready.
+- **Esc** goes back from Settings and its pages to where you came from.
+- Switching profile swaps the tabs: you see only those of the current profile. The tabs of the other profile stay connected and their commands run on. Each profile has its own tab of this PC, with its own results and open files; it opens the first time you switch to that profile.
+- Only the Tailscale devices you turn on are hosts in the rest of the app. Devices you connected to before are turned on.
+- A profile's color is one of six. A profile that had another color gets the nearest one.
+- Deleting a profile can end its saved sessions and move its hosts to another profile first.
+- The SNMP credentials for network scans are each profile's own, like its other sign-ins. The ones you saved before are in your first profile. A network map itself is the same in every profile.
+- A recording holds only what ran in its own profile. A command or runbook that runs or waits stays in the history and recording of the profile you started it in, also when you switch meanwhile. Where **Ask AI** is off for a profile, its commands and recordings can't be asked about from another profile either.
+
+#### Fixed
+
+- The machines of a host that doesn't answer are shown as not known. They could look stopped.
+- The window keeps answering while hosts connect, commands run or many remote tabs are open. Search could stay on "Searching", or the start page on "Checking…", for a minute or longer, most of all on a busy PC.
+- Deduplicated files, and files that Azure File Sync or OneDrive keeps elsewhere, are treated as the real files they are in Files. They were taken for links, so they couldn't be copied, and were deleted without the copy you asked for.
+- A link to a folder that isn't empty can be deleted on its own. What it points to stays.
+- Installing Windows updates on another host no longer stops now and then with "status.json does not exist" while Windows goes on installing.
+- The details of a service with its own log file open on hosts with Windows PowerShell 5.1. They never arrived, and held up the other checks of that host.
+- Two machines with the same computer name are told apart in Alerts and Updates by the name you connected to.
+- After a restart from the updates page, the tab goes on in a new session as soon as the host is back.
+- A command that asks several questions takes an answer to each. The second one couldn't be answered, so the command waited until it was stopped.
+- When a wrong master password stops a reconnect, the message says so, and that the vault stayed locked.
+- An SSH alias (`Host` in your SSH config) for a second account on a machine signs in as that account.
+- `CORP\ops` typed for a host is no longer taken for the host's own `ops`: it signs in with its own password, and saving that leaves the one of `ops` alone.
+- File actions chosen from the command palette (for example Properties, Compress or Extract) now act on the active Files pane. They did nothing before, because the palette was still closing when the action ran.
+- A session that its host ends right after it opens now shows that the connection was lost. The tab could stay connected with a command that never finished, and lost commands could say "Running now". A command that can no longer run, because its session is gone, says so.
+- When a session you entered with `Enter-PSSession` ends, a local tab goes back to its own session. It was marked as lost, and the first local tab could then not be closed. A network device that drops while it connects is no longer reported as cancelled.
+- Clicking one of BetterTerminal's Windows notifications shows its window also when Windows keeps another app in front. It stayed hidden behind that app.
+- A command you run right after connecting, while the app still reads details of the host, waits for its turn. Now and then the next one was refused with "The session is busy".
+- A command you resumed on a WinRM host keeps its place in History when the connection drops before it ends, and says that the connection was lost.
+- A runbook step that was running when the app closed or the connection dropped says that it was cut off, and is not taken for done.
+- Messages about a closed tab say that its History is kept, not its timeline.
+- Time you spend unlocking the vault no longer counts against the time a host has to answer.
+- `{{Host}}` in a runbook is the machine's own name. On the local tab it said "localhost", and in a command it was refused unless the author had declared it.
+- **Ctrl+=** and **Ctrl+-** in the file viewer change the text size of the file, as its buttons say. They changed the zoom of the whole app.
+- The list of shortcuts showed keys that did nothing and left out others.
+
+#### Removed
+
+- Choosing between **Current tab** and **Pick hosts** for a script. Tick the hosts on the script's page instead.
+- Moving, resizing, zooming and rewinding dashboard tiles, the Timeline view, the choice of side for the alerts, docking the file viewer, and the one-row metrics strip.
+- The New session dialog and the sign-in dialogs. The new pages do everything they did.
+
+#### Security
+
+- A password typed for a script is never written to history, past runs, reports or the command shown. That includes plain text values and lists whose name says they are a password or token, which are also masked while you type.
+- Extracting refuses archives with entries that escape the destination folder, absolute or unsafe names, device entries, or a suspicious size or entry count, before anything is written. Links inside archives are always skipped, and password-protected archives are refused with a clear message.
+
 ### 1.24.0 - 2026-12-20
 
 #### Added
