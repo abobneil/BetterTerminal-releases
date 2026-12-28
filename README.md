@@ -29,6 +29,63 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 2.1.0 - 2026-12-28
+
+#### Added
+
+- **Ask AI** answers from a model on this PC or on your own server: Ollama, LM Studio, llama.cpp or another server with an OpenAI-style interface. Nothing leaves your network for it. The program that runs a model on this PC comes with BetterTerminal and starts with the first question.
+- **Set up a model on this PC** recommends a model that fits your memory and graphics card. Download it while you work, pick up where you left off after a restart, or use a local file, Ollama or LM Studio. BetterTerminal checks and tries the model before it can answer. A model that is too big can be used anyway: the app says beforehand what is missing, and afterwards how slowly it writes.
+- **Add a server** finds AI servers on your Tailscale devices or checks an address you type. You can test a model before adding it and keep the server’s access key in the vault.
+- **Settings → Local AI** lists the models on this PC and your servers. Compare their answers to a sample question, choose who normally answers in each profile, and move or delete a model file.
+- **Words to a command** turns a description into an editable command on Sessions. Press **Alt+Q** or type **?** at an empty PowerShell or Linux prompt. Check its parts and the host’s feedback, then press **Enter** yourself to run it. On a switch, **?** still opens device help.
+- On **Sessions** the answer opens beside the results. It starts with what was found in one line, then a few sentences, the lines that prove it, and at most one command. Select a proof to see its line marked in the result it comes from. A quote that isn't in what was read is left out, and the answer says so.
+- Every suggested command says whether it **Only reads**, **Changes something** or **May change something**. BetterTerminal works that out itself for PowerShell, Linux and switches; it doesn't take the model's word for it. **Put in prompt** still runs nothing.
+- **Think longer** answers the same question again with more care. Likely follow-up questions are one click away.
+- **Ask AI** on an incident drafts its **summary**: what happened, what was tried and what fixed it. Every sentence has a number that opens the entry it rests on, and a sentence no entry proves is left out. Correct the text where it stands, ask for a shorter one or one with more thought, and go back to the draft before. If a model can't read the whole incident, the draft says how many entries are missing.
+- **Use it** puts the summary under the incident's title and at the top of its report as a web page, Markdown and text. It says that AI drafted it, with which model and where, who used it and whether it was changed. A draft you haven't used is in no report.
+- A used summary is part of the incident's record and its chain hash. **Take out** removes it from the page and the report, and the timeline still shows it was there and what it said.
+- **Profiles** says who may answer about a profile's hosts: **Off**, **Local only** (a model on this PC or your own server, never Claude Code or Codex) or **Any**. A change holds at once, also for an answer that is being written, and **Undo** takes it back. Tick which AI servers a profile may ask, also those of another profile.
+- **Settings → Ask AI** has the assistant that answers normally, how long a model stays in this PC's memory, what opens Words to a command, and an example of what is sent.
+- **Ask AI** on **Pasted output**: learn what is wrong on a computer you can't reach, and what the person there should run next. The answer reads only what came from that computer, and **Copy to send** copies the command for them. It is gone when the text is gone, unless you add it to an incident or export it; there it is marked as drafted by AI.
+- Ask about some lines only: choose them with the mouse or with **Shift** and the arrow keys, in a result on **Sessions** or in pasted text. Nothing else goes along.
+- For a long pasted text the answer shows which lines were read, to scale, and opens the text there.
+- **Ask AI** gives the same kind of answer about an alert, a failed connect, a script, a runbook step and the lines of a file. A proof opens the event, the log line, the line of the script or the line of the file it quotes, also when the text has moved since. When the line is gone, it says so.
+- **Help** says how to set up a local model, how to keep questions on your own network, and what to do when Ask AI doesn't answer.
+- See the text an answer is based on, also afterwards. Passwords in it are hidden. When a result is too long, the errors, the start and the end are read, and the answer says how much that was.
+
+#### Changed
+
+- A new profile starts as **Local only**. Your profiles keep what they allowed: **Any**, or **Off** if Ask AI was off there. Claude Code or Codex stays your assistant until you choose another one, and **Reset all settings** no longer changes that.
+- Moving a host says when the other profile allows more or less for Ask AI. Deleting a profile lists its AI servers, and they can move along with its hosts.
+- **Alt+A** on **Sessions** asks at once when a model on this PC or on your own server answers. A server gets its first question only after you press **Send**; Claude Code and Codex always wait for it, and show the exact text that would go.
+- When the one that answers can't be reached, one sentence says so and offers your other local ones. BetterTerminal never changes to another one by itself, and never to Claude Code or Codex.
+- **Ask AI** on an incident has two views, **Summary** and **Questions**. Answers there show the lines of the timeline that prove them, and entries you left out of the report are not read.
+- The small **Ask AI** window on other pages shows who answers and where the question goes. A local model is asked at once; for Claude Code and Codex the exact text is shown before you press **Send**.
+- An answer goes on while you open another page or tab. **Stop** ends it, and the model's work with it.
+- The prompt stays free while an answer is written. Commands no longer wait for it.
+- Answers in a tab of this PC are listed in **History** after a restart, and open again from there.
+- Waiting updates are a **Warning** at most, security updates too, and failed or restarting services are listed above them.
+- What a program that ended well wrote on its error output, as `apt install` does, is called **notes** and no longer red errors.
+
+#### Fixed
+
+- Claude Code from its current npm package is found again. It said "Unsupported CLI" before.
+- A PowerShell command is no longer marked failed for an error it handled or silenced itself, or for one nobody sees, such as when you set TrustedHosts while Windows Remote Management is stopped. When a silenced error did fail it, the result says what it was.
+- A failed command that gave no reason says its exit code and shows its last lines. Before, the headline could blame something that had worked.
+- Lines a log marks as errors, such as `FATAL: … No space left on device`, stand out when a command prints them.
+- The alert about a service that keeps restarting clears once the service is stable. When that can't be checked, the alert says why.
+- When your account can't read a service's journal, the result of **Journal** offers **Run with sudo**.
+- The alert about a full disk opens **Metrics** at that disk, and small disks are shown in MB.
+- A temporary session whose host asks for the password again shows the question. Before, it was cancelled without a word.
+- **Files** asks for a password only for a host whose folder you open. After your saved sign-ins were locked, it asked for every open host, and a question you cancelled came back within a minute. On an SSH host, one cancelled question also kept its files closed until you reconnected. Now **Refresh** asks again.
+- A note or a prompt inside a pasted PowerShell table no longer shifts its columns, which could report stopped services as running.
+- Setting up a session that stays on its host is faster on some connections: when GitHub sends the PowerShell runtime slowly, the download goes on over a new connection.
+- A host that is lost in the moment its tab opens, reconnects or is duplicated always shows as lost, with **Reconnect**, and a screen reader hears it. The tab could stay connected, or opening it failed with an internal message.
+
+#### Security
+
+- Incident reports also hide a password in SQL, or piped into `sudo -S`, that is on another line than the words that give it away.
+
 ### 2.0.1 - 2026-12-27
 
 #### Changed
