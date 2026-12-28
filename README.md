@@ -29,6 +29,38 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 2.0.1 - 2026-12-27
+
+#### Changed
+
+- The name of a host and your account are no longer repeated around a session. The tab names the host, the line under it names the account, and the prompt shows only the folder. On another computer the prompt still names that host, so you can see where a command will run.
+- An account is written without its computer when that is the host you are on: `sam` instead of `DESKTOP-1\sam`. Accounts of a domain or another computer keep it, and pointing at the account shows it whole.
+- **All hosts** in History names only hosts other than the one in front, without their domain, which leaves more room for what each command found.
+- Settings and the report of an incident now say that recognizing passwords can miss some, so read a report before you share it.
+
+#### Fixed
+
+- **Enter** runs the line as you typed it. When you typed fast or the host answered slowly, it could take a suggestion instead, and the next command then landed on the same line.
+- **Ctrl+1** to **Ctrl+9** and **Ctrl+Tab** count every tab you see, also one that is still connecting. Before, they passed over it, so what you typed next could go to another host.
+- **Connect over SSH**, offered when Windows Remote Management is refused, keeps the account or shared credential you had chosen. When a host takes no password, the message names the account.
+- The list of waiting commands no longer hides the end of the result that is running.
+- Choosing the page that is already open in the left bar moves the keyboard to that page.
+- **Esc** also goes back from **Network map**, **Incidents**, an incident and **Sign-in and keys**.
+- The page of an alert about a Linux service names the service's journal where it named Windows' events. In a PowerShell tab on a Linux host, alerts now suggest Linux commands.
+- **Files** on a Linux host shows the free space of the file system a folder is really on. A folder kept in memory, such as `/tmp`, no longer shows its free space under `/`.
+- On Linux, apt's standing warning about scripts no longer counts as an error on the result. It is still in the text, and apt's real errors still count.
+- In a PowerShell tab on another host, a program that ends well but writes notes to its error output, as **git** and **curl** do, is no longer marked as failed.
+- A wrong master password is now said plainly when you resume or reconnect, and you can try again. Before, the next question asked for the host's password without a reason. **Type the host's password instead** goes on without opening the saved sign-ins.
+- While the saved sign-ins are locked, **Cancel** at their question now holds for all background readings of that host. Before, metrics and each kind of alert asked again one after the other. A new session started in the same tab with a typed password no longer asks for them at all.
+- Something you delete in **Files** on this PC no longer goes missing from **Backups and versions** when its record in the Recycle Bin is in use at that moment. It was in the Recycle Bin all the same.
+- When a host drops just as you send a command, the result says once that the connection was lost, without a line about a pipe above it.
+- Locking the saved sign-ins no longer brings one sign-in question after the other for a Windows host whose password you typed. It is asked for once, with your account filled in, and **Cancel** holds for all background readings. A session that ends with its tab is not asked: connect again to use **Files** and alerts there.
+
+#### Security
+
+- More passwords are recognized and kept out of history, incidents and reports: `PASSWORD '…'` and `IDENTIFIED BY` in SQL, and text piped into `sudo -S`, `chpasswd` or `passwd --stdin`. A report can still show a password that is on another line than the rest of its command.
+- The history you already have is checked once for passwords that are recognized now. They are hidden in the command, and the output saved with it is removed. Incidents are not changed.
+
 ### 2.0.0 - 2026-12-26
 
 #### Added
