@@ -29,6 +29,21 @@ the SHA-256 of every download.
 
 ## Release notes
 
+### 2.1.1 - 2026-12-28
+
+#### Fixed
+
+- On Linux hosts, the buttons of a folder tree that starts in the current folder, such as `find . -type d`, write Linux commands. They wrote PowerShell commands.
+- After you start, stop or restart a systemd unit whose name has a `\` in it, the suggested check has the right name.
+
+#### Security
+
+- This update tightens what a connected host can ask for and report. We recommend it to everyone who connects to other computers.
+- The **Sudo password** window says which address the password goes to and, when a command needs it, which tab asks.
+- Names that come from a host, such as folders, services, tasks and what **Tab** completes, are written into commands more strictly. In Linux commands a name with an apostrophe now looks like `"it's"`. Starting or restarting something whose name has characters such as `*` or `?` only fills the prompt, and you press **Enter** yourself.
+- Switching users in an SSH tab with `sudo -i` or `su` is kept apart more strictly. After switching twice, **Tab** completes nothing on the host and full-screen programs don't start until you `exit` once. A full-screen program says so.
+- Sessions that keep running on a host still use the old version there. To get the fixes for switching users and **Tab** completion, end those sessions and start them again.
+
 ### 2.1.0 - 2026-12-28
 
 #### Added
