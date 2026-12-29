@@ -4,6 +4,15 @@ BetterTerminal is a Windows desktop PowerShell console for sysadmins who work on
 commands locally or over WinRM or SSH, and see the output as searchable tables, service and system cards and
 charts alongside live host metrics.
 
+## [Download BetterTerminal 2.2.0 for Windows](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/BetterTerminal-2.2.0-x64-setup.exe)
+
+Run the file to install it. It needs Windows 11, or Windows 10 version 1809 or later, on a 64-bit Intel or AMD PC.
+There is also a [portable zip](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/BetterTerminal-2.2.0-win-x64.zip), which needs the WebView2 Runtime installed already.
+
+**Windows may warn about an unknown publisher**, because the installer isn't signed. To make sure you have the real file, run
+`Get-FileHash .\BetterTerminal-2.2.0-x64-setup.exe` in PowerShell where you saved it, and compare the result with
+[SHA256SUMS.txt](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/SHA256SUMS.txt). If they match, choose **More info**, then **Run anyway**.
+
 [![A 100-second tour of BetterTerminal: service cards, live metrics, Ask AI, Linux, network and hypervisor tabs, files, library, alerts and the command palette (demo data)](media/betterterminal-demo.gif)](media/betterterminal-demo.mp4)
 
 **[▶ Watch the demo in 1080p](media/betterterminal-demo.mp4)** (1:42, MP4). The preview above plays at double speed.
@@ -11,23 +20,66 @@ charts alongside live host metrics.
 This repository publishes BetterTerminal's releases and the feed installed copies use to update themselves.
 It contains no source code.
 
-## Install
+## Updates
 
-Download `BetterTerminal-<version>-x64-setup.exe` from the
-[latest release](https://github.com/abobneil/BetterTerminal-releases/releases/latest) and run it. It needs
-Windows 10 version 1809 or later, or Windows 11, on x64, and installs Microsoft Edge WebView2 Runtime if it
-is missing. A portable zip is attached to each release as well; it needs WebView2 Runtime already installed.
+BetterTerminal finds its updates itself: use the update button in the title bar, or **Check for updates** in the
+command palette (Ctrl+Shift+P). The installer and app are unsigned. `SHA256SUMS.txt` in each release lists the
+SHA-256 of every download. Earlier versions are on the
+[releases page](https://github.com/abobneil/BetterTerminal-releases/releases).
 
 **Upgrading from v1.22.0 or earlier?** The signing key has changed. Your copy will reject the new feed.
 Obtain the installer SHA-256 from your administrator through a trusted channel, compare it with
 `Get-FileHash .\BetterTerminal-<version>-x64-setup.exe`, then run the matching installer once.
 For portable installs, verify and unpack the new zip instead.
 
-After the manual upgrade, use the update button in the title bar or **Check for updates** in the
-command palette (Ctrl+Shift+P). The installer and app are unsigned. `SHA256SUMS.txt` in each release lists
-the SHA-256 of every download.
-
 ## Release notes
+
+### 2.2.0 - 2026-12-29
+
+#### Added
+
+- Cascadia Mono comes with the app, so output in columns also looks right on a version of Windows that doesn't have it.
+
+#### Changed
+
+- A new look: dark green and teal, with larger text on every page and titles in Georgia. Success is green, warnings are gold, and red only means trouble or a running recording. Windows high contrast works as before.
+- Output in columns, files, code and full-screen programs use Cascadia Mono, so their columns line up. **Settings → Appearance → Monospace** still uses it for all output.
+- Incidents, history and results saved as a web page are dark on every screen, and dark on white when printed. On a computer set to light mode they used to open light.
+- Long output uses the width of the window. When a log's lines are longer than that, they wrap, so the end of each line is in view.
+- The first connect to a Linux host or network device no longer needs you to choose **SSH** first. BetterTerminal tries WinRM and uses SSH if only SSH answers. A way in or port you choose yourself is the only one tried.
+- **Trust and go on** accepts **Enter** once you are on the button, so you can make a first connect with the keyboard alone. **Enter** before that still trusts nothing.
+- The sign-in options say beforehand when you will choose a master password for this PC, or need to enter it. **Apply** stays in the same place whichever option you pick.
+- The app shows its icon while it loads, and then what it is busy with until your workspace opens. The first start on a PC takes longest.
+- The release page starts with the download, and says what to do when Windows warns about an unknown publisher.
+- With one session waiting after a restart, **1 session to resume** takes you straight back to it. With several, the list has **Resume all** and says in plain words how each one stands.
+- **Files** opens a folder without choosing a file for you. **Copy**, **Move** and **Delete** wait until you pick something.
+- **Files** in the left bar brings back the file you left open. Press it again for your folders.
+
+#### Fixed
+
+- A table with a single row, as `systemctl list-timers` often prints, lines up with its headings.
+- The preview of a running recording on **Incidents** opens at its title, not scrolled down.
+- A page opened right after the start could stay blank on a busy PC, for example **Pasted output** with a long text.
+- The window no longer opens partly behind the taskbar, on the first start or after an earlier version saved it there.
+- When BetterTerminal can't start, the window says so and where the details are. It stayed empty before.
+- A place you choose in **Files** opens in the pane that already shows that host. It no longer replaces the other host.
+- The first tab on this PC, and **Files** beside it, start in your home folder instead of BetterTerminal's own folder. Started from a terminal, they still open the folder you were in.
+- An account you typed for a new connection stays when you then choose **SSH** or **WinRM**. The field was emptied before.
+- Short messages no longer cover the title of the page.
+- A failed connect that offers the TrustedHosts command says that it needs PowerShell as administrator on this PC.
+- Counts of one read right, such as "1 item", and a shared credential named after its account isn't named twice.
+- A drive of this PC no longer shows twice, as **C:** and **C:\\**, on the start page and in the saved charts. What was already saved is joined.
+- A command that is still running can't be chosen for an export from **History**, and its line says so. The report said its output wasn't kept.
+- The live values beside a host stay where they are when a warning shows up or goes away, such as a full drive. The warning now stands before them.
+- The paddle of the wait game stops when you release the arrow key. After the first one it used to slide on to the right edge.
+
+#### Removed
+
+- The light theme, and the choice between Follow Windows, Dark and Light.
+
+#### Security
+
+- The Tailscale helper is built with the newest Go and network libraries.
 
 ### 2.1.1 - 2026-12-28
 
