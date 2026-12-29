@@ -4,14 +4,14 @@ BetterTerminal is a Windows desktop PowerShell console for sysadmins who work on
 commands locally or over WinRM or SSH, and see the output as searchable tables, service and system cards and
 charts alongside live host metrics.
 
-## [Download BetterTerminal 2.2.0 for Windows](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/BetterTerminal-2.2.0-x64-setup.exe)
+## [Download BetterTerminal 2.2.1 for Windows](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/BetterTerminal-2.2.1-x64-setup.exe)
 
 Run the file to install it. It needs Windows 11, or Windows 10 version 1809 or later, on a 64-bit Intel or AMD PC.
-There is also a [portable zip](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/BetterTerminal-2.2.0-win-x64.zip), which needs the WebView2 Runtime installed already.
+There is also a [portable zip](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/BetterTerminal-2.2.1-win-x64.zip), which needs the WebView2 Runtime installed already.
 
 **Windows may warn about an unknown publisher**, because the installer isn't signed. To make sure you have the real file, run
-`Get-FileHash .\BetterTerminal-2.2.0-x64-setup.exe` in PowerShell where you saved it, and compare the result with
-[SHA256SUMS.txt](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.0/SHA256SUMS.txt). If they match, choose **More info**, then **Run anyway**.
+`Get-FileHash .\BetterTerminal-2.2.1-x64-setup.exe` in PowerShell where you saved it, and compare the result with
+[SHA256SUMS.txt](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/SHA256SUMS.txt). If they match, choose **More info**, then **Run anyway**.
 
 [![A 100-second tour of BetterTerminal: service cards, live metrics, Ask AI, Linux, network and hypervisor tabs, files, library, alerts and the command palette (demo data)](media/betterterminal-demo.gif)](media/betterterminal-demo.mp4)
 
@@ -33,6 +33,18 @@ Obtain the installer SHA-256 from your administrator through a trusted channel, 
 For portable installs, verify and unpack the new zip instead.
 
 ## Release notes
+
+### 2.2.1 - 2026-12-29
+
+#### Fixed
+
+- The Windows Hello question for your saved sign-ins now comes to the front. Windows opened it behind BetterTerminal, so setting up or unlocking the vault seemed to hang on **Waiting for Windows Hello…**. The app now also says where Windows asks.
+- **Cancel** while BetterTerminal waits for Windows Hello now closes the question. It stayed open before, and the next try had to wait for it. Without an answer, the wait ends after 2 minutes with a message.
+- **Set it up now** on **Sign-in and keys** now says that it sets up saved sign-ins. Before, it said it would unlock them, even when there were none yet.
+- When sudo needs a password to start a service from an alert, the alert says whose password it is waiting for, and one click takes you to the question. Before, it only said **Starting**.
+- When sudo gets no password or a wrong one while you change a Linux host to **No password**, the page says so, tells you that nothing was changed for sudo, and offers to try again. Before, the question closed after 2 minutes without an explanation. The sign-in choice after the first connect also says when the sudo password was wrong.
+- When a sign-in test or change goes wrong while you are in another profile, a message says so. **Show** takes you back to it, where you can try again. Before, the password window closed without a word.
+- Text you send while a command asks for a password stays out of the history in two more cases.
 
 ### 2.2.0 - 2026-12-29
 
