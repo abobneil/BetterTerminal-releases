@@ -4,14 +4,14 @@ BetterTerminal is a Windows desktop PowerShell console for sysadmins who work on
 commands locally or over WinRM or SSH, and see the output as searchable tables, service and system cards and
 charts alongside live host metrics.
 
-## [Download BetterTerminal 2.2.1 for Windows](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/BetterTerminal-2.2.1-x64-setup.exe)
+## [Download BetterTerminal 2.3.0 for Windows](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.3.0/BetterTerminal-2.3.0-x64-setup.exe)
 
 Run the file to install it. It needs Windows 11, or Windows 10 version 1809 or later, on a 64-bit Intel or AMD PC.
-There is also a [portable zip](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/BetterTerminal-2.2.1-win-x64.zip), which needs the WebView2 Runtime installed already.
+There is also a [portable zip](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.3.0/BetterTerminal-2.3.0-win-x64.zip), which needs the WebView2 Runtime installed already.
 
 **Windows may warn about an unknown publisher**, because the installer isn't signed. To make sure you have the real file, run
-`Get-FileHash .\BetterTerminal-2.2.1-x64-setup.exe` in PowerShell where you saved it, and compare the result with
-[SHA256SUMS.txt](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.2.1/SHA256SUMS.txt). If they match, choose **More info**, then **Run anyway**.
+`Get-FileHash .\BetterTerminal-2.3.0-x64-setup.exe` in PowerShell where you saved it, and compare the result with
+[SHA256SUMS.txt](https://github.com/abobneil/BetterTerminal-releases/releases/download/v2.3.0/SHA256SUMS.txt). If they match, choose **More info**, then **Run anyway**.
 
 [![A 100-second tour of BetterTerminal: service cards, live metrics, Ask AI, Linux, network and hypervisor tabs, files, library, alerts and the command palette (demo data)](media/betterterminal-demo.gif)](media/betterterminal-demo.mp4)
 
@@ -34,6 +34,228 @@ For portable installs, verify and unpack the new zip instead.
 
 ## Release notes
 
+### 2.3.0 - 2027-01-02
+
+#### Known issues
+
+- **Before you update** from 2.2.1, close BetterTerminal in every Windows session on the PC, for example over Remote Desktop too. Then update every copy on it, a portable one as well. If a copy doesn't start after the update, close the others and run the setup again. As long as one of them is still 2.2.1, don't reset your saved sign-ins or change how they are protected: they could be lost.
+- If a window that a command opened closes while you are typing in it, what you type next can go to the command line, and **Enter** can run it. Check where the cursor is before you go on typing a password.
+- If a session you entered with **Enter-PSSession** ends by itself, a command you have typed but not sent stays in the command line, or in the prompt under an alert. **Enter** then runs it on the tab's own computer. Check the last result before you press **Enter**.
+- If a session you opened with `sudo -i` or `su` ends by itself, a command you have typed but not sent stays in the command line, or in the prompt under an alert. **Enter** then runs it as the user you were before, which can be root. Check the name beside the command line before you press **Enter**.
+- After a Windows server has restarted, **Reconnect** doesn't bring back a session that was kept running on it. Connect to the server again and choose **Start a new one**. What ran there before the restart is not run again.
+- When the clocks of your PC and a host are more than five minutes apart, a session that a helper keeps running there, as on every Linux host, loses its connection, and a new one doesn't open and says **Helper setup failed**. Set the clocks right and try again.
+- When a host over WinRM was away for more than about 4 minutes while a command ran, a line of its output from that moment can be missing after you reconnect, and nothing says so. Windows itself loses it. If you need all of the output, check it on the host.
+- If you switch to the command line or another program while a program asks for a password, BetterTerminal can miss it when the program asks again. Click the question before you type the password.
+- Right after you press **Stop** on a run of a runbook, BetterTerminal can say that it hasn't ended and start nothing new. Click again a moment later.
+- If two PowerShell tabs are on different computers that report the same name, such as a server and its clone, don't move or copy files between them. A move can leave the files on the first computer and still say it is done.
+- In the list of transfers in **Files**, a file you skipped says **Copied** or **Moved** after BetterTerminal was restarted, and an incident recorded at the time names it as copied or moved too. It was neither: the file is still where it was. Look on the target before you delete the original.
+- After **Clean up and retry**, the list of transfers can show the same file once more when you start BetterTerminal the next time, with a leftover that is already gone. Choose **Remove from this list** in its menu.
+- If you enter a command while a runbook step or a command from Ask AI is still running in the same tab, it waits in line. If that step or command opens a session on another computer, your command runs there. Wait until it has finished before you enter the next command.
+- **Reconnect** can refuse a tab that was kept running and is signed in with another account than the one saved for its host, above all one signed in with **Your Windows logon**. Closing the app and choosing **Resume** doesn't help either. To get the tab back, open the host's entry with that other account under **Sign-in and keys**, choose **Forget this host**, press **Reconnect**, and type the account and password of the tab. This removes the password saved for that other account on that host, so save it again the next time you connect with it. For an account of the server itself, write `SERVER\name`, not `.\name` or only the name, if an account of your domain has the same name. Otherwise resuming a session of the domain account can try the wrong password once and remove the saved one.
+- While the disk is very slow, some things that need the history can wait up to 30 seconds, and closing BetterTerminal can take up to 45.
+- A kept session that 2.2.1 has already marked as ended stays marked, also after the update. In 2.2.1, **Forget this host** helps only before you choose **Resume**.
+- On an Aruba CX switch, `show startup-config json` and `show checkpoint <name> json` show their output but keep running until you press **Stop**. Only the last bracket is missing, and commands in the queue wait until then.
+- On an Aruba CX switch, if you turn on paging yourself with `page`, a command with more than one page shows its first page at most and runs until you press **Stop**. The rest doesn't come, and the next command can take more than ten seconds. Type `no page` to turn it off again. BetterTerminal turns paging off when it connects, so this only happens when you turn it on yourself.
+- If you press **Stop** while an Aruba CX switch is asking whether to restart, the result says **Stopped by you** but can still show **Boot: Completed** below it, as it does while the switch asks. The switch did not restart.
+- If you close the master password question for a new tab with the **X** or a click beside it, click the command line before you type on.
+- A folded, very long result can say "5000 rows" although it has more. Open, it shows the right number.
+- Passwords in a terminal program, such as `runas`: only dictate them or use an input method when nobody can see your screen.
+- The start page can still show an earlier refusal, such as "Password refused, today", for a server over SSH after a sign-in that worked, if the account was typed without the PC name.
+- If you delete something from the history while an export or a long search is running, close BetterTerminal once afterwards, so that its text is really gone from the PC. 2.2.1 needs this too.
+- On a very slow disk, history entries can be missing if you delete an incident, or hide a password in one, while a command is printing.
+- When another program holds BetterTerminal's history file as it starts, you only see **BetterTerminal could not continue**. Close it, wait a moment and open it again.
+- In a narrow window, when a result covers a running program such as `ssh`, what you type goes nowhere until you choose. A line says so: press **Ctrl+Shift+`** to go back to the program.
+- On this PC, a full-screen program that BetterTerminal doesn't know, such as `!view`, can look scrambled when it is the first one in a tab, and its first key can be lost. Close it and start it again. `vim`, `nano`, `edit` and `less` are right.
+- A saved history of a network device can hide more than it has to, depending on the device: BGP communities, columns headed "Token", and rows of a certificate table with a "Private Key" column.
+- While the queue waits because the tab is on another computer, a typed `exit` goes behind the waiting command. Move `exit` up in the queue, or remove the waiting command, and then press **Resume**.
+- Pasted output with a very long line scrolls sideways as a whole, together with its buttons.
+- When you paste the output of two devices separately, look through each one for passwords before you share it. Pasted together, more of them are hidden.
+- If a host doesn't answer for some seconds and you have sent two commands, or have begun to type the next one, only one of them is in the command line afterwards. The other may have run. Look on the host before you send it again.
+- While a command runs in a tab over WinRM, **Tab** often suggests nothing. Wait until the command has finished.
+- In a session you entered with `Enter-PSSession`, the command line, the header of the tab and the results there don't name that computer. Once the tab is on another computer, a result says where it is from. Run `hostname` when you want to be sure.
+- While a tab is in a session you entered with `Enter-PSSession`, **New local session** can say that the directory doesn't exist. Leave the session or go to another tab first.
+- If you choose the command line while a command asks something, and press **Stop** on that command within about a second, click the command line again before you type.
+- After a run of a runbook, the box that says all steps are done can stay although steps are open again. The list of steps is right.
+- Opening a tab to a Palo Alto firewall over SSH takes about 20 seconds, every time.
+- An account on a Linux host whose login shell is `zsh` or `fish` can't open a tab over SSH. Use an account with `bash`.
+- A trial run of a runbook that enters another computer doesn't try the steps after that on it if they were already done on yours.
+- After **Try it all first** on a runbook, the page may not show what quick steps would do. It can also say "Nothing was changed" about a step that had really run before. The result of the run in **Sessions** shows what each step would do.
+- When a command ran on a computer you entered from the tab, some places name the tab's own computer: the line with the last run on a script's page in the Library, incident reports and exports, the History list of all tabs, a runbook run's line in History, notifications, and what Ask AI is told. Once the tab is on another computer, the command's own result names the right one.
+- With a screen reader: just after a full-screen program closes, the focus can jump from a button back into the terminal for a moment. Check where the focus is before you press Enter or Space.
+- When you end an offline session on a host that doesn't answer, the message can leave out that the saved entry was kept.
+- With **PowerShell over SSH** and a key, a tab to a server that accepts the sign-in but never answers after it waits until you press **Stop**. The connection then stays open in the background until you close BetterTerminal.
+- In a PowerShell tab that a helper keeps running, the line under the tabs goes on saying **Reading host details…**, and the version and the uptime of the system are missing. This concerns every kept PowerShell tab on a Linux host. Commands work as usual.
+- When one run of a runbook covers several computers whose tabs are in different folders, a value filled in from the tab's folder is the same on all of them, and the question can show another folder than the one that is used. Run such a runbook on one computer at a time.
+- **This holds a password** covers only the command you mark. The same command when it runs again, or another one with the same password in it, is saved as usual. Take the same command out of the queue before you mark a result, and mark the other results too.
+- When you delete a profile, the text of its history stays in BetterTerminal's file on the PC, although the app says it is deleted and no longer shows it. 2.2.1 does the same. An incident that is still being recorded stays too. To remove the text, do this before you delete the profile: stop the recording if one of its incidents is being recorded, let the profile's commands finish and close the tabs of its hosts. Switch to the profile and choose **Delete history** under **Settings**, **Privacy and data**. Then leave **Settings** and open it again: if **Delete history** can still be chosen, a command was kept. When it has ended, choose **Delete history** again. Then delete the profile and close BetterTerminal.
+- If the disk is blocked for more than 30 seconds while an incident is being recorded, entries can be missing from the incident, and its report doesn't say so. The app says "Incident capture could not be saved." when that happens. 2.2.1 does the same.
+- In a runbook that enters another computer, the list can name the wrong computer for a step that comes later. The question before a change names the right one.
+- If you type `exit` yourself while a runbook is on another computer, it starts again from the first step. It asks before every change, but doesn't say what was done already.
+- If a tab is already on another computer when you run all steps of a runbook, and the step that should enter a further computer fails without showing an error, the next change can run on the computer the tab is on, without a question. Start such runbooks in a tab that is on your own PC.
+- On a Palo Alto firewall, **Stop** can end the connection if a message arrives at that very moment. Press **Reconnect**.
+- **Copy for support** and **Send feedback** can contain a password: something you typed while a password question was waiting, or a command that was still running when you chose **This holds a password**. Look through the text before you share it.
+- The network map puts what a computer you entered with `Enter-PSSession` printed under the tab's own computer.
+- In a Linux session that an earlier version keeps running, **Ctrl+C** still doesn't end some programs that have their own terminal, such as `su` while it asks for the password. Use **Stop** there. New sessions don't have this problem: end the session and connect again.
+
+#### Added
+
+- **One place to type.** When PowerShell asks something, on this PC or on a remote host, or when `sudo` asks for its password, the question takes the place of the prompt, and you answer it there. A command you were typing waits and comes back afterwards. An answer never goes into the history, an incident, a report or Ask AI.
+- **Your typing goes only to the place you chose.** When a question or a program comes while you are typing something else, your keys go nowhere until you choose. This helps to keep a password out of the command line, and an **Enter** from answering a question you haven't read. A line says who waits: **Ctrl+Shift+`** goes to it, **Ctrl+`** goes to the prompt.
+- A tab, a reconnect or a script that gets ready while you work elsewhere no longer takes you there. A message says that it is ready and offers the way.
+- A program that uses the whole screen, such as `edit`, `vim`, `nano`, `top` or `less`, gets the page of its tab, on Linux hosts and on this PC, instead of a small box in the results. `nano` starts without `!` on this PC, and `mc`, `visudo`, `dpkg-reconfigure`, `crontab -e` and `git commit` without a message do on Linux hosts. For any other, put `!` in front, as in `!ncdu /`. Every key goes to it, also **Esc**, except the ones for zoom and paste and the two that change the place. **Step out** or **Ctrl+`** takes you to the prompt while it stays open, and **Back to it** or **Ctrl+Shift+`** returns to it.
+- Paste into a full-screen program with **Ctrl+Shift+V**, **Shift+Insert** or the right mouse button. With text marked, the right button copies it. In a program that uses the mouse itself, hold **Shift** while you click.
+- **This holds a password**, under **More** on a result, removes the command and its output from the history and from Ask AI, and hides it in the incidents you choose. It shows first where it found them and what it will replace, and you can take values off or add your own. In those incidents, summaries and answers an AI wrote after that result are hidden too. A changed incident says when a password was hidden in it.
+- **Ctrl+F** finds text in all of a result, also in a very long one. **Ctrl+Home** and **Ctrl+End** go to its start and its end.
+- Run a command that Ask AI suggests from the conversation, with **Run** or **Ctrl+Enter**. One that only reads starts at once. One that changes something, or may, first names the host, the account and the folder. **Edit** changes it before you run it. Nothing runs by itself. While a terminal asks for a password, the box of Ask AI sends nothing. If it only looks that way, press **It isn’t asking**.
+- **Send results of commands I run here** lets the results of commands you start from an answer go to the AI without another press, in that one conversation. It is off until you turn it on. You still start every command yourself.
+- When a result looks like it contains a password or a key, Ask AI shows the line with the value covered and waits. **Send without it** hides the value, **Review** shows every line, and **Don’t send** leaves the result out. Private keys are never sent.
+- A password that was recognized once in a tab stays hidden in the later questions of that tab, until you close it.
+- When Windows Hello can't make its key while you set up saved sign-ins, BetterTerminal now says so and lets you protect them with a master password and this PC's TPM instead, or with the master password alone when the TPM can't make a key either. You can also try Windows Hello again. Before, it only said that Windows Hello wasn't available, and there was no way on.
+
+#### Changed
+
+- **Ctrl+Shift+`** goes to the question or the program that waits for you. It went from a program to the prompt before; **Ctrl+`** does that now.
+- When a command in a tab asks for the sudo password, a saved one is sent only when you choose **Use the saved password**. Before, it was sent by itself. Changes you make in the **Sign-in settings** still use it, as before.
+- **Enter** alone no longer answers a question with choices. Type the letter first, or click the answer.
+- When a file is already there, **Skip** is now selected, so pressing **Enter** no longer replaces the file.
+- After a mouse click on a command in the history, **Ctrl+Enter** runs what you typed at the prompt. Before, it ran the command you clicked once more. For a command you went to with the arrow keys it works as before, and so does **Run again**.
+- In a session you entered with `Enter-PSSession`, `{{Host}}` in a step of a runbook is the computer you entered. A step that uses your account asks for it there.
+- In a tab on a Linux host over SSH, a program that shows its progress on one line, such as a download, keeps it on one line.
+- A long result you followed stays at its end when it finishes.
+- When a command holds one password as a plain word, such as after `--password`, and no other word looks like one, its output now stays in its tab with the password hidden, so you can see why the command failed. A program that prints it in another form still shows it there. In every other case that is recognized, such as a variable, a pipe or a second word that may be a password, the output is withheld as before. It is still left out of the history, incidents, reports and Ask AI.
+- **Esc** twice no longer leaves a full-screen program. **Ctrl+`** does.
+- For a file on another host, the menu says **Open a copy in Notepad**, and a message says that what you save there doesn't go back. Editors that aren't on this PC are no longer offered.
+- The Library says **PowerShell only** where you create a script or a runbook, and no longer offers commands from a Linux host as runbook steps. A step with Linux code says that someone has to run it by hand.
+- After an answer of Ask AI, the result of the next command you run stands ready above the question box, and **Enter** in the empty box sends it. There is nothing to copy and paste any more. **See what goes** shows the exact text first, and a question you type goes along in the same press.
+- **Send** stays in view while you look through a long text, and **Enter** in the empty question box presses it.
+- Results have the whole width of the window. The History panel beside them, which listed every command a second time, is gone, and the time of each earlier result stands at the right edge.
+- **Find a command** above the results, or **Ctrl+R**, opens the list of commands over the page, with **This tab**, **All hosts** and the search. It closes when you choose one or press **Esc**.
+- **Export commands** above the results lets you tick the results themselves. **Choose all** ticks every one that is shown.
+- A conversation with Ask AI is one line between the results, where its newest question was asked. Select it to open the conversation again.
+- **Show older commands** above the results brings in earlier ones, as far back as the history goes.
+- The app icon is green like the new look, with a bolder prompt that is easy to spot at small sizes, on dark and light taskbars.
+
+#### Removed
+
+- The setting **Earlier results**. They are always above the current one.
+
+#### Fixed
+
+- When you tick **Save it on this PC once the host accepts it** for a host you have connected to before, BetterTerminal saves the password you just typed. Before, it asked for the same password again first, or kept an older saved one and still said that the password was saved.
+- When a tab reconnects and a command's result is known after all, its result no longer says that the result is unknown, and shows its errors and warnings once.
+- Resuming a kept session no longer marks it as ended when the app would sign in with a different account.
+- A session that a helper keeps running on a host no longer ends when the clocks of your PC and the host are more than five minutes apart. You can reconnect to it once the clocks agree.
+- While a tab is in a session you entered with `Enter-PSSession`, the Library, **Change hosts** in a runbook and the prompt of an alert name the computer you entered, because that is where the command runs. They named the tab's own computer.
+- While a tab is in a session you entered with `Enter-PSSession`, starting a service from an alert, and installing updates or restarting from the **Updates** page, say that you have to leave that session first. They are meant for the tab's own computer.
+- An install, a restart from the **Updates** page or the start of a service from an alert that waits in a tab whose queue is paused says so, and **Open its tab** takes you there. Before, it said that it was on its way, or that it would start when the running command ends.
+- A step of a runbook counts as done only on the computer it ran on. Before, when a tab had entered another computer with `Enter-PSSession`, or left it again, **What is left** could skip steps that had never run there, or run a step on the wrong computer. It now goes back to the computer an open step belongs on, or starts nothing and says why. In a runbook that enters another computer, **Run all** asks before every change and names the computer. When some steps are done already and you choose all steps instead of the open ones, it asks only after a step that didn't go where it should, or when **Ask before every change** is on. If you run a step and then enter another computer by hand, the runbook starts fresh there.
+- The box at the end of a runbook names the computer each step changed. It named the tab's own computer, also when the steps ran in a session you had entered.
+- When a tab is cut off during a step of a runbook and the step still ends well, **What is left** in the next tab doesn't run it again. The page already showed it as done.
+- Before a run of a runbook on several tabs starts, it checks that no two of them are on the same computer, also when a tab has entered one with `Enter-PSSession`. If two are, it says which and starts nothing. A computer you entered goes by the name you gave `Enter-PSSession`: if that was an address or another name for it, the check doesn't see that a second tab is on the same computer. If a step then takes a tab to a computer another tab is on, it still runs there. A run of what is left asks before every change then. Two tabs of one host that have entered two different computers can run together now.
+- On the buttons of a waiting command, a double click, or a click just as the queue moves on, no longer clears the queue or starts another command.
+- A key or a click you made before something new could be read no longer counts for it, also when the page is busy for a moment: the next question of a runbook, a command from Ask AI, and sending something to an AI.
+- In the card of a runbook run in Sessions, Enter or Space on a button that you reached with Tab presses that button. Enter on **Skip this step** ran the step.
+- When a command you had queued enters or leaves another computer between two steps of a runbook, the next step doesn't run there. It says where it was meant for.
+- A button on a result starts nothing when the tab has entered another computer since, or left the one the result is from. It says which computer the result is from. The result also doesn't read anything more from the other computer, and neither the list you kept beside the timeline nor the line about a cluster's hosts is updated from there.
+- **Run again** runs a command only on the computer its result is from. When the tab is on another one by now, it puts the command in the prompt and says where the result is from. A command it has to queue waits when the tab enters another computer first. The card that offers a missing module does the same.
+- In a PowerShell session that the helper of an earlier version keeps running, the rows of a result have no buttons such as **Restart**, because the session can't say which computer it is on. End it and connect again to use them.
+- **Stop** ends only the command. Before, stopping a command on this PC could, in rare cases, close BetterTerminal with every tab in it. `Stop-Job` could do the same.
+- A PowerShell session over SSH that **keeps running if you close the tab** now starts on Windows hosts. Before, it stopped with **Helper setup failed** and **No such file**.
+- When you choose **SSH** for a Windows server, BetterTerminal says that it doesn't know the prompt there and which ways work. The same goes for a device whose prompt it doesn't know. A session that doesn't start in time says so. Before, connecting ended after half a minute without a word.
+- A tab to a network device that never answers the first command, such as a Palo Alto firewall, now opens.
+- PowerShell over SSH gives a slow Linux host a minute to start its session. If that isn't enough, the message says so.
+- **Your Windows logon** connects to the servers of your domain again, without a password and without the TrustedHosts list. Windows still checks that it is the right server. It also works for the files, the readings and the sessions that keep running there.
+- When a server refuses a sign-in, the message says what can be wrong: the password, an account that is locked, disabled or expired, or the right to use PowerShell remoting there. Windows says the same for all of them. With **Your Windows logon** it no longer speaks of a password. On a PC in a domain, a server that can't be identified leads to its full name first, and a domain that can't be reached to the VPN.
+- When a server answers a saved password with "Access is denied", BetterTerminal says what can be wrong. Before, it deleted the password, although often only the right to use PowerShell remoting was missing. A password saved with the full name of its account, `DOMAIN\name` or `user@domain`, is now kept, and as long as BetterTerminal runs it isn't sent again by itself, not even under the other of these two names. Other servers don't get it either, unless one has accepted it before. So several tabs that reconnect at once, or the wait after a restart, no longer send it again and again. Use the full name for accounts of a domain. The same holds for a password you typed: when it is changed while its tab is open, the tab's alerts and readings stop sending the old one, and **Reconnect** asks for the new one. A password you save while the old one is still being tried is kept.
+- You can connect again to a server as `user@your.domain`. After the first time, BetterTerminal said that the server was set up for another account, because the server calls the same account `DOMAIN\user`.
+- When you sign in to a server as `user@your.domain` with a wrong password, BetterTerminal no longer says that the domain can't confirm the server and that nothing was sent. The domain had counted the try. The message now names the password as a cause, and the password isn't sent again by itself. Without a connection to your domain, as with the VPN off, a password isn't taken for a wrong one, and it's used again once the domain answers.
+- When a tab needs a sign-in after a restart from the **Updates** page, the line of that restart says so and waits for you. Before, it tried again every 15 seconds.
+- When Windows Hello can't open your saved sign-ins any more, for example after **I forgot my PIN** in the Windows settings, **Unlock** asks for the master password if they have one. Before, only connecting to a host asked for the password.
+- If Windows reports an error although it saved the new protection after **Protect it better**, BetterTerminal goes on with that protection. Before, a later change could write the old one back, and after a reset of the Windows PIN nothing opened your saved sign-ins then.
+- If Windows reports an error although it saved a changed master password, BetterTerminal goes on with the new one. Before, a later change could bring the old one back.
+- If your saved sign-ins open with Windows Hello and also have a master password, **Unlock** and connecting to a host now offer **Use the master password** too, for example while Windows Hello is locked after wrong PINs.
+- If you start BetterTerminal while it is open in another Windows session of yours, for example over Remote Desktop, it says so at once. Before, a window without content stood there for 15 seconds, and the message after it didn't say where the other one was.
+- When the Microsoft Edge WebView2 Runtime on a PC is too old, BetterTerminal says which version it has, which one it needs and where to get it. Before, it only said that it could not continue.
+- An update no longer starts while BetterTerminal is open in another Windows session on the PC, or while another program holds one of its files. It says why, names the file, changes nothing, and the version you have opens again. Before, the update stopped halfway, and BetterTerminal didn't start until you ran the setup again. Removing BetterTerminal waits in the same way, and a file marked read-only no longer stops an update.
+- If the file of your saved sign-ins is damaged while they are open, the next change writes it again.
+- If Windows can't say whether Windows Hello is there, saved sign-ins that have a master password open with it.
+- When another program holds the file of your saved sign-ins, connecting to a host asks for the host's password and says why. Before, the connection failed.
+- When Windows Hello is cancelled while a saved session reconnects, BetterTerminal says so in plain words and asks for the host's password.
+- A result you remove from history is no longer offered to Ask AI.
+- More passwords in commands are recognized, hidden from Ask AI and kept out of history, among them those of SNMP version 3 in `snmpwalk`. The history you already have is checked once for them. They are hidden in the command, and the output saved with it is removed.
+- **Ctrl+C** in a program that has its own terminal on a Linux host, for example while `sudo` asks for the password there, ends only that program. BetterTerminal said that the connection was lost, and you had to reconnect.
+- In a Linux tab that keeps running when you close it, **Ctrl+C** in a program with its own terminal ends it as in any other tab, for example `tail -f` in a shell you opened with `bash`, or `su` while it asks for the password. Before, some programs went on, and only **Stop** ended them.
+- When a remote session closes just as a command ends or is stopped, the command says **Connection lost** at once, and you can reconnect right away. Now and then it went on running for up to a minute, or said **Stopped** after that.
+- When a host can't be reached any more, for example after the VPN dropped, closing its tab takes a few seconds, and up to about 15 when commands still run there. Another tab may wait that long to open. Closing the app with several such tabs takes little longer than with one. A saved session on such a host no longer keeps the others from being handed to theirs. **Reconnect** no longer waits for the old connection's readings, and the tab gets a new connection for them even while another tab still holds the old one. Both could take a minute or longer, and no other tab could open or close meanwhile. When a stop isn't confirmed after 10 seconds, the command says what you can do.
+- Disconnecting a saved SSH session while files are still being copied to its host no longer leaves an unfinished file there.
+- When you change a host from a shared password to another way to sign in while its tab is open, that tab can reconnect. Before, **Reconnect** refused every time.
+- When a host still holds a WinRM session, for example after BetterTerminal or the PC stopped in the middle of a command, **Resume** says so and by about when it should work, wherever you press it. The command stays as it was, and a later **Resume** brings the rest of its output. Before, the session seemed to open, and the command was marked as failed.
+- When **Reconnect** on an alert or in the **Hosts** list of the start page doesn't work, the reason stands beside it. Before, nothing was said there.
+- A copy that failed offers **Clean up and retry** only when it left an unfinished file behind. Now and then it named a file that was gone already, and the button was wrong.
+- When a host over WinRM stays away for more than about 4 minutes while a command runs, its tab says **Connection lost**, or **Disconnected** if it keeps running, and offers **Reconnect**. Before, every later command in that tab failed, **Reconnect** never came, and you had to close the tab.
+- If Windows reports an error although it saved a change, BetterTerminal no longer says that nothing was saved. It says that it isn't certain.
+- After an update of a copy that is installed for all users, BetterTerminal opens again with the rights it had before.
+- When you choose a BetterTerminal key while you connect to a new host, and there are no saved sign-ins on this PC yet, the first **Apply** shows the question for a master password. It showed only for a moment before, and you had to press **Apply** again.
+- When you connect to a new host with PowerShell over SSH and choose keys for it, the session opens with them. Before, the keys were set up, and then the connection failed.
+- After you close a tab, **+1** goes away once every tab fits again.
+- A short copy with `robocopy` shows its whole size. Files it had finished within the first moment were missing from the total.
+- When saving to the history stops with an error, BetterTerminal says so, and tabs go on without history. Before, a tab could wait without a word after **Reconnect**.
+- **Add a server** leaves the cursor in the access key field when the server answers at once.
+- On an alert about a full drive, the time and the lost space no longer cover the line of the chart.
+- In high contrast, the bars of `df`, partitions, datastores and Microsoft 365 results show how full or long they are.
+- On Linux hosts, programs in a terminal such as `nano`, `htop` and `watch` draw as wide as their terminal is, instead of 200 columns. `man` shows one page at a time there, and so does `!git log`.
+- The result card of a program such as `ssh`, `python` or `vim` says when it started, like every other result.
+- On Linux hosts, `!` before more than one program, as in `!vim a; ls`, says what to type instead and leaves the line at the prompt, or names it if you have typed on. It asked you to reconnect before.
+- **Add folder sizes** on a Linux folder tree, and other commands with `sudo … 2>/dev/null` there, ask for the sudo password when it is needed. Before, the question was hidden with the errors, and the command waited two minutes for nothing.
+- After `sudo -i`, `sudo su -` and the like, new files and folders get the rights the host sets for that user, as in any terminal. Before, only the user who made them could open them, so a web server, for example, couldn't read a new folder. Other users can now read such files too, unless the host is set to be stricter.
+- When a switch such as `sudo -i` doesn't happen, for example after a wrong password, the commands you queued behind it wait, and the queue says who you still are. Before, they ran as that user.
+- When a tab's shell ends or restarts, or loses its connection and starts anew, or a session opened with `Enter-PSSession` ends or doesn't open, the commands you queued wait and the queue says why. Before, they could run in another shell, as another user or on another computer than you meant.
+- **Ctrl+Enter** and **Run now, in parallel** inside a session opened with `Enter-PSSession` say that they can't run there. Before, the command ran on this PC.
+- A queued command that couldn't run in parallel goes back to its place and waits for you. If the host didn't answer in time, the queue says that the command may have started. Before, it could run twice.
+- When a host doesn't answer whether it started a command, the prompt gives the command back and says that it may have started. Commands queued behind it wait. Before, the message was only that the helper didn't answer.
+- When a host doesn't answer whether it started a step of a runbook or a script from the Library, the message says that it may have started. Before, it could say that nothing was run, although it had. The step keeps that note, and a later run of the runbook asks before it runs the step again.
+- When no result comes for a queued command within a minute, the queue pauses and says so. Before, everything behind it waited without a word.
+- **exit** in a session opened with `Enter-PSSession` leaves that session, as `Exit-PSSession` does. Before, it was shown as a failed command and a lost session.
+- A runbook, or a script from the Library, stops when a step that does other work too has left the session it started in, and names both places. Before, the next step ran on this PC. A step of a runbook that only leaves, such as `Exit-PSSession`, doesn't stop it: the run goes on on the tab's own computer and asks before every change.
+- A script you run in a session you entered with `Enter-PSSession` names that computer on its result and among its past runs. Before, it named the computer of the tab. When the tab has left that one, **Run again on** with the name of the computer it is on now takes the place of **Retry**. In a tab that can't say where it is, it asks first.
+- When a connect fails, the page no longer says the same sentence twice.
+- In Files, the name of a hidden link stays readable. The path it leads to is shortened instead.
+- When a host tells an account without admin rights nothing about its system, the line above the results says so. Before, there were only dashes.
+- In a tab that lives on after a disconnect, a parallel run after `sudo -i` or inside another session is refused, because it would run as the user of the tab. The queue is offered instead.
+- A tab no longer queues every command forever after 200 more commands have run in it since its last queued one.
+- When a host allows so few sessions per connection that `sudo` can't get its password, the result says so and what to do. Before, it asked for the password and then waited for nothing.
+- When a command on this PC waits for a Windows dialog, such as the question before a root certificate is trusted, its result says so and names the window. When commands run in several tabs of this PC, each of their results can show this, and says that the window may belong to a command in another tab.
+- The window for a sudo password no longer shows **Stop command** when a sign-in test asks: there is no command to stop, and **Cancel** ends the test.
+- **Esc** cancels the password question in the **Sign-in settings** window. Before, only its **X** did.
+- A copy or move that is finished no longer stays on **Running**, and is no longer listed as interrupted after a restart. This could happen when another program, such as a virus scanner, looked at BetterTerminal's own note about the transfer at the moment it ended. Your files were there, only the card was wrong.
+- BetterTerminal no longer asks about running work when you close it and the only thing left is a transfer that was interrupted earlier.
+- **Stop** and closing a tab no longer wait for the history while the disk is slow. Before, a command that printed a lot could go on for as long as the disk took to catch up, and so could a stopped command in another tab. The same goes for cancelling an Ask AI answer or a file transfer, and for stopping a network scan.
+- **Stop** frees a kept tab whose command has ended on the host without its result arriving. The command is then shown as failed, with a note to check what it did. Before, the tab stayed busy for good.
+- A typed PowerShell command that ends with `exit 0` on this PC no longer counts as failed because of an error it had silenced or handled, or because of an earlier program's exit code. Typed and as a step of a runbook, the result is the same now. An error you can see still counts.
+- A tab that prints a lot no longer stops for good while an incident records it, or while history is being deleted. This could happen with a kept session on a Linux host, and with an SSH tab or a network device while history was deleted. It also held up the recording, the history and the other tabs until the app was started again.
+- On a very busy PC, a runbook step or script no longer fails as it starts and leaves its tab busy. A command with a line on its error output, and a tab on a network device, could fail there for the same reason.
+- In a kept session on a Linux host, **Stop** no longer answers "Command not found" when the command had just ended there.
+- **Stop** keeps the connection to a Palo Alto firewall when the command was over just as you pressed it.
+- Private keys and SNMP names in the configuration of a network device are hidden more reliably in history exports and incident reports.
+- More passwords in Palo Alto configurations are hidden, on the screen and in what you copy or export.
+- When `sudo` refuses a password on a Linux host, BetterTerminal notices it more reliably, and a step that ran there no longer fails now and then on a busy PC.
+- One script or runbook with a very long comment no longer makes its whole Library source count as unavailable. The same could happen on a very busy PC.
+- On a very busy PC, a command that printed an error on a Linux host is no longer shown now and then as if it had gone well.
+- On a very busy PC, the Library no longer takes a parameter of a script for a password now and then when it isn't one.
+- On a very busy PC, a harmless command no longer loses its text and its output in the history now and then. What can't be checked at all is still left out.
+- A question to the AI, a draft of an incident, or a script in the Library no longer ends with an error on a very busy PC because a text couldn't be looked at in time. A host name with many `*` in the SSH settings no longer keeps you from connecting.
+- What might be a password is recognized more reliably in a very long output, also on a very busy PC. A command with a very long file name that has a `*` in it no longer ends a question to the AI with an error.
+- For Ask AI and in incident reports, more passwords and keys are found and hidden: in tables and lists, behind labels and the options of a program, in values of the registry, in settings files and in values of several lines. For Ask AI, private keys are hidden more reliably too.
+- This covers names such as password, passcode, credentials, PSK, SNMP community, connection string, recovery code, and access, API, secret, shared, encryption and recovery key, also with other words or brackets beside them. The word for password is also known in German, French, Spanish, Portuguese, Dutch, Swedish, Polish, Russian and Japanese.
+- Columns for passwords are hidden in tables with and without lines, and also beside Japanese, Chinese or Korean text. After a line that asks for a password, the answer below it is hidden too.
+- Less is hidden that isn't a password. A column that only says yes, no or none stays readable, and so does the text around a password in a log or a settings file.
+- Not every password can be recognized, in a table least of all. Look through a report before you share it, and keep tables of passwords out of Ask AI.
+- The passwords and keys BetterTerminal recognizes in the configuration of a network device stay hidden wherever the app shows, finds or copies them, however long the result is, until you choose **Show** on it. On the page and in copies, tables such as a list of SNMP communities aren't covered yet: look through them before you share them.
+- **Pasted output** hides the passwords and keys in a piece of a network device's configuration too, also for **Ask AI**, until you choose **Show** on it.
+- When you add pasted output to an incident, a message says in how many places something that looks like a password is hidden there.
+- A pasted result that went into an incident without its text, because it couldn't be searched for passwords, can be added again.
+- A Microsoft 365 command such as `Get-Mailbox` offers to install its module also when an unknown command stands before it on the same line.
+
 ### 2.2.1 - 2026-12-29
 
 #### Fixed
@@ -43,6 +265,7 @@ For portable installs, verify and unpack the new zip instead.
 - **Set it up now** on **Sign-in and keys** now says that it sets up saved sign-ins. Before, it said it would unlock them, even when there were none yet.
 - When sudo needs a password to start a service from an alert, the alert says whose password it is waiting for, and one click takes you to the question. Before, it only said **Starting**.
 - When sudo gets no password or a wrong one while you change a Linux host to **No password**, the page says so, tells you that nothing was changed for sudo, and offers to try again. Before, the question closed after 2 minutes without an explanation. The sign-in choice after the first connect also says when the sudo password was wrong.
+- Saving a sudo password with **It is the password I sign in with** takes the sign-in password you saved for the host. Before, it could ask you to reconnect, although the password was saved.
 - When a sign-in test or change goes wrong while you are in another profile, a message says so. **Show** takes you back to it, where you can try again. Before, the password window closed without a word.
 - Text you send while a command asks for a password stays out of the history in two more cases.
 
